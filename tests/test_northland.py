@@ -446,11 +446,13 @@ class _FakeUser:
 class _FakeResponseObj:
     def __init__(self):
         self.deferred = False
+        self.ephemeral = False
         self.sent: list[tuple[str, dict[str, Any]]] = []
         self.edited: list[tuple[str, dict[str, Any]]] = []
 
-    async def defer(self) -> None:
+    async def defer(self, *, ephemeral: bool = False) -> None:
         self.deferred = True
+        self.ephemeral = ephemeral
 
     async def send_message(self, content: str, **kwargs: Any) -> None:
         self.sent.append((content, kwargs))
@@ -943,7 +945,12 @@ def test_view_hygiene_wrong_caller_cancel_duplicate_and_timeout(tmp_path: Path) 
         i_wrong = _FakeInteraction(999)
         assert await v.interaction_check(i_wrong) is False  # type: ignore[arg-type]
         assert "Only the person" in i_wrong.response.sent[-1][0]
-        assert not i_wrong.response.sent[-1][1].get("ephemeral", False)
+        assert i_wrong.response.sent[-1][1].get("ephemeral") is True
+
+        # /northland whoami responds ephemerally.
+        i_who = _FakeInteraction(100)
+        await cog.whoami_cmd.callback(cog, i_who)  # type: ignore[arg-type]
+        assert i_who.response.sent[-1][1].get("ephemeral") is True
 
         i_cancel = _FakeInteraction(100)
         await v.cancel_btn.callback(i_cancel)  # type: ignore[arg-type]

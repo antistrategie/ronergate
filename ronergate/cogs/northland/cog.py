@@ -187,6 +187,7 @@ class _ConfirmJoinView(discord.ui.View):
         if interaction.user.id != self._user_id:
             await interaction.response.send_message(
                 "Only the person who ran `/northland join` can confirm this.",
+                ephemeral=True,
                 allowed_mentions=_NO_MENTIONS,
             )
             return False
@@ -232,6 +233,7 @@ class _ConfirmJoinView(discord.ui.View):
         if self._done:
             await interaction.response.send_message(
                 "That confirmation was already handled.",
+                ephemeral=True,
                 allowed_mentions=_NO_MENTIONS,
             )
             return
@@ -248,7 +250,7 @@ class _ConfirmJoinView(discord.ui.View):
                 allowed_mentions=_NO_MENTIONS,
             )
         except discord.HTTPException:
-            await interaction.response.defer()
+            await interaction.response.defer(ephemeral=True)
 
         op: store.ReservedOp | None = None
         try:
@@ -359,6 +361,7 @@ class _ConfirmJoinView(discord.ui.View):
         if self._done:
             await interaction.response.send_message(
                 "That confirmation was already handled.",
+                ephemeral=True,
                 allowed_mentions=_NO_MENTIONS,
             )
             return
@@ -439,11 +442,11 @@ class NorthlandCog(commands.Cog):
         steam="Your 17-digit Steam ID64 or Steam community profile URL",
     )
     async def join_cmd(self, interaction: discord.Interaction, steam: str) -> None:
-        await interaction.response.defer()
+        await interaction.response.defer(ephemeral=True)
         try:
             account = await resolve_steam_account(steam, self.http)
         except SteamInputError as err:
-            await interaction.followup.send(str(err), allowed_mentions=_NO_MENTIONS)
+            await interaction.followup.send(str(err), ephemeral=True, allowed_mentions=_NO_MENTIONS)
             return
 
         user_id = str(interaction.user.id)
@@ -452,12 +455,13 @@ class NorthlandCog(commands.Cog):
                 self.db, user_id, account.steam_id, active_op_ids=self.active_ops
             )
         except store.LinkConflictError as err:
-            await interaction.followup.send(str(err), allowed_mentions=_NO_MENTIONS)
+            await interaction.followup.send(str(err), ephemeral=True, allowed_mentions=_NO_MENTIONS)
             return
         except sqlite3.Error as err:
             log.warning("Northland DB read failed for %s: %s", user_id, type(err).__name__)
             await interaction.followup.send(
                 "Database is busy right now. Please try again shortly.",
+                ephemeral=True,
                 allowed_mentions=_NO_MENTIONS,
             )
             return
@@ -477,7 +481,9 @@ class NorthlandCog(commands.Cog):
                     )
                 )
             except store.LinkConflictError as err:
-                await interaction.followup.send(str(err), allowed_mentions=_NO_MENTIONS)
+                await interaction.followup.send(
+                    str(err), ephemeral=True, allowed_mentions=_NO_MENTIONS
+                )
                 return
             except sqlite3.Error as err:
                 log.warning(
@@ -485,6 +491,7 @@ class NorthlandCog(commands.Cog):
                 )
                 await interaction.followup.send(
                     "Database is busy right now. Please try again shortly.",
+                    ephemeral=True,
                     allowed_mentions=_NO_MENTIONS,
                 )
                 return
@@ -517,6 +524,7 @@ class NorthlandCog(commands.Cog):
                     await interaction.followup.send(
                         f"{label} is {state_word} your Discord account, "
                         f"but the lobby could not confirm sync right now ({err.public_message}).",
+                        ephemeral=True,
                         allowed_mentions=_NO_MENTIONS,
                     )
                     return
@@ -532,6 +540,7 @@ class NorthlandCog(commands.Cog):
                     await interaction.followup.send(
                         f"Lobby confirmed {label}, but the bot database was busy. "
                         "Run `/northland join` again shortly to finish saving.",
+                        ephemeral=True,
                         allowed_mentions=_NO_MENTIONS,
                     )
                     return
@@ -541,6 +550,7 @@ class NorthlandCog(commands.Cog):
             if completed is None:
                 await interaction.followup.send(
                     "Your link changed while syncing. Check `/northland whoami` or ask an admin.",
+                    ephemeral=True,
                     allowed_mentions=_NO_MENTIONS,
                 )
                 return
@@ -549,6 +559,7 @@ class NorthlandCog(commands.Cog):
                 await interaction.followup.send(
                     f"Confirmed {label} on the Northland allowlist. "
                     "You can sign in through Steam now.",
+                    ephemeral=True,
                     allowed_mentions=_NO_MENTIONS,
                 )
                 await self.post_audit_log(f"Allowlist confirmed: <@{user_id}> · {label}")
@@ -557,6 +568,7 @@ class NorthlandCog(commands.Cog):
             await interaction.followup.send(
                 f"{label} is already linked to your Discord account and on the Northland "
                 "allowlist.",
+                ephemeral=True,
                 allowed_mentions=_NO_MENTIONS,
             )
             return
@@ -572,6 +584,7 @@ class NorthlandCog(commands.Cog):
             f"allowlist? You can only link one Steam account.{note}",
             view=view,
             wait=True,
+            ephemeral=True,
             allowed_mentions=_NO_MENTIONS,
         )
         view.message = msg
@@ -591,6 +604,7 @@ class NorthlandCog(commands.Cog):
             )
             await interaction.response.send_message(
                 "Database is busy right now. Try again shortly.",
+                ephemeral=True,
                 allowed_mentions=_NO_MENTIONS,
             )
             return
@@ -598,6 +612,7 @@ class NorthlandCog(commands.Cog):
             await interaction.response.send_message(
                 "No Steam account linked yet. Run `/northland join` with your Steam ID "
                 "or profile URL.",
+                ephemeral=True,
                 allowed_mentions=_NO_MENTIONS,
             )
             return
@@ -608,6 +623,7 @@ class NorthlandCog(commands.Cog):
                 f"Pending Steam account: {name_part}`{link.steam_id}` "
                 "(not yet confirmed with the lobby). "
                 "Run `/northland join` with the same Steam ID to retry.",
+                ephemeral=True,
                 allowed_mentions=_NO_MENTIONS,
             )
             return
@@ -619,6 +635,7 @@ class NorthlandCog(commands.Cog):
         await interaction.response.send_message(
             f"Linked Steam account: {name_part}`{link.steam_id}` "
             f"(since {link.linked_at}).{pending_note}",
+            ephemeral=True,
             allowed_mentions=_NO_MENTIONS,
         )
 

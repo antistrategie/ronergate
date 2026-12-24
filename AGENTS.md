@@ -86,7 +86,10 @@ ingestion.
 - British English in code, comments, and prose
 - No em dashes in user-facing output or prose; substitute commas, periods,
   "and", or `·`
-- All command responses are public (no `ephemeral=True`)
+- All command responses are public (no `ephemeral=True`), except
+  `/northland join` and `/northland whoami` which are ephemeral so only the
+  caller sees their Steam ID prompt and lookup while the audit channel logs
+  allowlist changes
 - Admin commands gated on `manage_guild`; owner-only commands gated on
   `is_owner()` and registered guild-restricted via `OWNER_GUILD_ID`
 - CI runs `ruff check` + `pytest` before building the image
