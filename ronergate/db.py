@@ -29,8 +29,36 @@ class Database:
             yield self._conn
             self._conn.execute("COMMIT")
         except Exception:
-            self._conn.execute("ROLLBACK")
+            if self._conn.in_transaction:
+                self._conn.execute("ROLLBACK")
             raise
+
+    @contextmanager
+    def write_transaction(
+        self, busy_timeout_ms: int | None = None
+    ) -> Iterator[sqlite3.Connection]:
+        """Acquire a RESERVED write lock upfront (BEGIN IMMEDIATE) for shared-WAL safety.
+
+        When busy_timeout_ms is given, it is scoped to this transaction alone and restored
+        afterward so other cogs keep SQLite's default wait.
+        """
+        previous_timeout: int | None = None
+        if busy_timeout_ms is not None:
+            row = self._conn.execute("PRAGMA busy_timeout").fetchone()
+            previous_timeout = int(row[0]) if row is not None else 5000
+            self._conn.execute(f"PRAGMA busy_timeout = {int(busy_timeout_ms)}")
+        try:
+            self._conn.execute("BEGIN IMMEDIATE")
+            try:
+                yield self._conn
+                self._conn.execute("COMMIT")
+            except Exception:
+                if self._conn.in_transaction:
+                    self._conn.execute("ROLLBACK")
+                raise
+        finally:
+            if previous_timeout is not None:
+                self._conn.execute(f"PRAGMA busy_timeout = {previous_timeout}")
 
     @property
     def conn(self) -> sqlite3.Connection:

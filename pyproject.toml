@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "General-purpose Discord bot for the Antistratégie server"
 requires-python = ">=3.14"
 dependencies = [
+    "aiohttp>=3.11",
     "discord.py>=2.7",
     "python-dotenv>=1.2",
 ]

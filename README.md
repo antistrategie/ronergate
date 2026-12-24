@@ -8,6 +8,8 @@ via `COGS`. Currently:
   Glicko-2 leaderboard, per-server channels, global or per-server view.
 - [Girldle admin](ronergate/cogs/girldle_admin/README.md) — operator-only
   controls registered guild-restricted to the home server.
+- [Northland](ronergate/cogs/northland/README.md) · self-serve Steam allowlist
+  onboarding and live server status, guild-restricted to the home server.
 
 The same image also runs as a separate, public **Girldle** bot that other
 servers can invite — see "Two bots from one image" below.

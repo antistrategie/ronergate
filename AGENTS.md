@@ -21,6 +21,11 @@ Current features:
 - **Girldle admin** (`cogs/girldle_admin/`): bot-owner controls (`approve`,
   `servers`, `remove`) registered as guild-restricted commands to
   `OWNER_GUILD_ID` so they don't appear in any other server's autocomplete.
+- **Northland** (`cogs/northland/`): self-serve Steam allowlist onboarding
+  (`/northland join`, `whoami`, `status`) and owner-only allowlist management
+  (`/northlandadmin set`, `unlink`, `sync`, `list`), guild-restricted to
+  `OWNER_GUILD_ID`. Talks to the Northland lobby over its scoped `/api/v1/`
+  HTTP API.
 
 ## Where it runs
 
